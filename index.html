@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ConditionLab — Adverbial Clauses of Condition Studio</title>
+  <!-- Load Tailwind CSS for responsive layout & utility styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter & JetBrains Mono fonts for crisp editorial legibility -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg-canvas: #faf8f5;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f3efe9;
+      --ink-primary: #1c1917;
+      --ink-secondary: #57534e;
+      --border-warm: #e7e2da;
+      --accent-indigo: #4338ca;
+      --accent-amber: #b45309;
+      --accent-emerald: #047857;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Tactile card transitions */
+    .tactile-card {
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .tactile-card:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    /* Custom subtle scrollbar for Teacher Key Modal */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f5f5f4;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #d6d3d1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #a8a29e;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Sticky Editorial Header -->
+  <header class="bg-white/95 backdrop-blur-sm border-b border-stone-200 sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-stone-900 text-amber-300 flex items-center justify-center shadow-sm shrink-0">
+          <!-- Compass / Logic SVG Icon -->
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg font-extrabold tracking-tight text-stone-900">ConditionLab</h1>
+            <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-200">
+              30-Item Studio
+            </span>
+          </div>
+          <p class="text-xs text-stone-500 hidden sm:block">
+            Adverbial Clauses of Condition &bull; Semantic &amp; Punctuation Analysis
+          </p>
+        </div>
+      </div>
+
+      <!-- Score Pill & Teacher Key Trigger -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div class="flex items-center gap-2.5 bg-stone-100 px-3 py-1.5 rounded-xl border border-stone-200 text-xs font-semibold">
+          <span class="flex items-center gap-1.5 text-emerald-700" id="score-display">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span id="mastered-count">0</span>/30 Mastered
+          </span>
+          <span class="text-stone-300">|</span>
+          <span class="flex items-center gap-1 text-amber-700">
+            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" />
+            </svg>
+            Streak: <span id="streak-count">0</span>
+          </span>
+        </div>
+
+        <button
+          id="open-teacher-btn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-stone-900 text-white hover:bg-stone-800 transition shadow-sm cursor-pointer"
+        >
+          <svg class="w-3.5 h-3.5 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+          <span class="hidden sm:inline">Teacher Guide &amp; Key</span>
+          <span class="sm:hidden">Key</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="w-full h-1.5 bg-stone-200/70">
+      <div id="progress-bar" class="h-full bg-indigo-600 transition-all duration-300" style="width: 0%"></div>
+    </div>
+  </header>
+
+  <!-- Main Interactive Container -->
+  <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 pt-6 pb-16 space-y-6 flex-1">
+
+    <!-- Filter & Item Navigation Toolbar -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3.5 rounded-2xl border border-stone-200 shadow-xs">
+      <div class="flex flex-wrap items-center gap-1.5" id="filter-group">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-stone-400 mr-1">Focus:</span>
+        <button data-filter="all" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-stone-900 text-white cursor-pointer">
+          All 30 Mixed
+        </button>
+        <button data-filter="if" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-stone-100 text-stone-600 hover:bg-stone-200 cursor-pointer">
+          If (Direct)
+        </button>
+        <button data-filter="unless" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-stone-100 text-stone-600 hover:bg-stone-200 cursor-pointer">
+          Unless (Exception)
+        </button>
+        <button data-filter="whether or not" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-stone-100 text-stone-600 hover:bg-stone-200 cursor-pointer">
+          Whether or not
+        </button>
+      </div>
+
+      <div class="flex items-center justify-between sm:justify-end gap-2">
+        <span class="text-xs font-semibold text-stone-600">
+          Item <span id="current-item-num" class="text-indigo-700 font-bold">1</span> of <span id="total-filtered-num">30</span>
+        </span>
+        <div class="flex items-center gap-1">
+          <button
+            id="prev-btn"
+            type="button"
+            title="Previous item"
+            class="p-2 rounded-xl border border-stone-200 text-stone-600 hover:bg-stone-100 disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+          </button>
+          <button
+            id="next-btn"
+            type="button"
+            title="Next item"
+            class="p-2 rounded-xl border border-stone-200 text-stone-600 hover:bg-stone-100 cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+          <button
+            id="reset-btn"
+            type="button"
+            title="Reset all progress"
+            class="hidden p-2 rounded-xl border border-stone-200 text-stone-500 hover:text-rose-600 hover:bg-rose-50 ml-1 cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Analytical Card -->
+    <section class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+      <!-- Card Header Banner -->
+      <div class="px-5 py-3.5 bg-stone-900 text-white flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span id="badge-item-id" class="inline-flex items-center justify-center px-2.5 h-6 rounded-full bg-amber-400 text-stone-950 text-xs font-extrabold">
+            #1
+          </span>
+          <span class="text-xs font-medium text-stone-300">
+            Examine both ideas carefully—notice which one is the Condition and which is the Main Result
+          </span>
+        </div>
+        <span id="grammar-tag" class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-stone-800 text-stone-300 border border-stone-700">
+          Simple Present
+        </span>
+      </div>
+
+      <!-- Two-Clause Presentation Grid -->
+      <div class="p-5 sm:p-7 grid grid-cols-1 md:grid-cols-2 gap-4 bg-stone-50/40">
+        <!-- Idea A Card -->
+        <div id="card-idea-a" class="p-4 sm:p-5 rounded-2xl border-2 transition">
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-stone-400">Idea A</span>
+            <span id="role-badge-a" class="text-[11px] font-bold px-2.5 py-0.5 rounded-lg"></span>
+          </div>
+          <p id="text-idea-a" class="text-lg font-semibold text-stone-900 leading-snug"></p>
+        </div>
+
+        <!-- Idea B Card -->
+        <div id="card-idea-b" class="p-4 sm:p-5 rounded-2xl border-2 transition">
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-stone-400">Idea B</span>
+            <span id="role-badge-b" class="text-[11px] font-bold px-2.5 py-0.5 rounded-lg"></span>
+          </div>
+          <p id="text-idea-b" class="text-lg font-semibold text-stone-900 leading-snug"></p>
+        </div>
+      </div>
+
+      <!-- STEP 1: Semantic / Logical Function Analysis -->
+      <div class="px-5 sm:px-7 py-6 border-t border-stone-200/80 space-y-4">
+        <div>
+          <h2 class="text-sm font-extrabold text-stone-900 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-stone-900 text-white text-xs flex items-center justify-center font-bold">1</span>
+            Identify the Logical Relationship
+          </h2>
+          <p class="text-xs text-stone-500 mt-1 ml-8">
+            How does the <strong>Condition</strong> interact with the <strong>Main Result</strong> in real life?
+          </p>
+        </div>
+
+        <div id="logic-options-grid" class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+
+      <!-- STEP 2: Conjunction Selection, Clause Order & Live Sentence Builder -->
+      <div class="px-5 sm:px-7 py-6 border-t border-stone-200/80 bg-stone-50/70 space-y-5">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-extrabold text-stone-900 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-stone-900 text-white text-xs flex items-center justify-center font-bold">2</span>
+              Select Conjunction &amp; Clause Order
+            </h2>
+            <p class="text-xs text-stone-500 mt-1 ml-8">
+              Choose the conjunction and test how moving the adverbial clause changes comma punctuation.
+            </p>
+          </div>
+
+          <!-- Clause Order Switcher -->
+          <div class="inline-flex rounded-xl bg-stone-200/80 p-1 self-start lg:self-auto">
+            <button
+              type="button"
+              id="order-cond-first"
+              class="px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-white text-stone-900 shadow-xs"
+            >
+              Condition First (+ Comma)
+            </button>
+            <button
+              type="button"
+              id="order-main-first"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-stone-600 hover:text-stone-900"
+            >
+              Main Clause First (No Comma)
+            </button>
+          </div>
+        </div>
+
+        <!-- Explicit Conjunction Pill Selector -->
+        <div class="flex flex-wrap items-center gap-2 ml-0 sm:ml-8">
+          <span class="text-xs font-bold text-stone-500 mr-1">Conjunction:</span>
+          <button type="button" data-conj="if" class="conj-pill px-3.5 py-1.5 rounded-xl text-xs font-mono-code font-bold border-2 border-stone-200 bg-white text-stone-700 hover:border-indigo-400 cursor-pointer">
+            if
+          </button>
+          <button type="button" data-conj="unless" class="conj-pill px-3.5 py-1.5 rounded-xl text-xs font-mono-code font-bold border-2 border-stone-200 bg-white text-stone-700 hover:border-amber-400 cursor-pointer">
+            unless
+          </button>
+          <button type="button" data-conj="whether or not" class="conj-pill px-3.5 py-1.5 rounded-xl text-xs font-mono-code font-bold border-2 border-stone-200 bg-white text-stone-700 hover:border-emerald-400 cursor-pointer">
+            whether or not
+          </button>
+        </div>
+
+        <!-- Live Sentence Preview Box -->
+        <div class="p-4 sm:p-5 rounded-2xl bg-white border-2 border-dashed border-stone-300 shadow-2xs">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-700">
+              Live Combined Sentence Preview
+            </span>
+            <span id="punctuation-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded bg-stone-100 text-stone-600 hidden"></span>
+          </div>
+          <div id="live-preview-content" class="text-lg sm:text-xl font-medium text-stone-900 leading-relaxed">
+            <span class="text-sm text-stone-400 italic">
+              Complete Step 1 (Logical Relationship) or pick a conjunction above to construct your sentence...
+            </span>
+          </div>
+          <p id="punctuation-rule-note" class="text-xs text-stone-500 mt-2.5 hidden flex items-center gap-1.5"></p>
+        </div>
+
+        <!-- Verify Button Row -->
+        <div id="submit-row" class="flex justify-end pt-1">
+          <button
+            id="verify-btn"
+            type="button"
+            disabled
+            class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-sm hover:bg-indigo-700 disabled:opacity-40 disabled:pointer-events-none transition shadow-sm cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+            Verify Analysis
+          </button>
+        </div>
+
+        <!-- Detailed Feedback & Meaning-Shift Explorer (Hidden until submitted) -->
+        <div id="feedback-panel" class="hidden rounded-2xl border-2 p-5 sm:p-6 space-y-4">
+          <div class="flex items-start gap-3.5">
+            <div id="feedback-icon" class="shrink-0 mt-0.5"></div>
+            <div class="space-y-1.5 flex-1">
+              <h3 id="feedback-title" class="font-extrabold text-base"></h3>
+              <p id="feedback-headline" class="text-sm font-bold text-stone-900"></p>
+              <p id="feedback-detail" class="text-sm text-stone-700 leading-relaxed"></p>
+              <div id="feedback-contrast" class="text-xs text-stone-700 bg-white/80 p-3 rounded-xl border border-stone-200/90 mt-2"></div>
+            </div>
+          </div>
+
+          <!-- Action Controls inside Feedback -->
+          <div class="pt-3 border-t border-stone-200/80 flex flex-wrap items-center justify-between gap-3">
+            <button
+              id="toggle-meaning-btn"
+              type="button"
+              class="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-700 hover:text-indigo-900 bg-white px-3.5 py-2 rounded-xl border border-indigo-200 shadow-2xs cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3" />
+              </svg>
+              <span id="toggle-meaning-label">Compare Meaning Shifts (If vs. Unless vs. Whether or not)</span>
+            </button>
+
+            <button
+              id="feedback-next-btn"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-stone-900 text-white text-sm font-bold hover:bg-stone-800 transition shadow-xs cursor-pointer"
+            >
+              Next Sentence Pair
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Expandable Meaning-Shift Comparison Drawer -->
+          <div id="meaning-shift-drawer" class="hidden bg-white rounded-xl border border-stone-200 p-4 space-y-2.5 text-xs">
+            <div class="font-extrabold text-stone-500 uppercase tracking-wider text-[11px]">
+              How Swapping Conjunctions Changes the Real-World Logic
+            </div>
+            <div id="meaning-shift-list" class="space-y-2"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 30-Item Quick Navigator Grid -->
+    <section class="bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 shadow-xs">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-stone-500">
+          Item Navigator (<span id="nav-count-label">30</span> Items)
+        </span>
+        <div class="flex items-center gap-3 text-[11px] font-medium text-stone-500">
+          <span class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-xs bg-emerald-500 inline-block"></span> Mastered
+          </span>
+          <span class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-xs bg-rose-400 inline-block"></span> Needs Review
+          </span>
+          <span class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-xs bg-indigo-600 inline-block"></span> Current
+          </span>
+        </div>
+      </div>
+      <div id="navigator-grid" class="grid grid-cols-6 sm:grid-cols-10 md:grid-cols-15 gap-1.5"></div>
+    </section>
+  </main>
+
+  <!-- Teacher Reference & Complete 30-Item Answer Key Modal -->
+  <div id="teacher-modal" class="fixed inset-0 z-50 bg-stone-950/65 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[88vh] flex flex-col shadow-2xl border border-stone-200 overflow-hidden">
+      <div class="px-6 py-4 bg-stone-900 text-white flex items-center justify-between shrink-0">
+        <div>
+          <h2 class="text-base font-extrabold">Teacher Reference &amp; Complete 30-Item Key</h2>
+          <p class="text-xs text-stone-300">
+            Semantic logic classifications, natural combined sentences, and quick jump links
+          </p>
+        </div>
+        <button
+          id="close-teacher-btn"
+          type="button"
+          class="p-2 rounded-xl text-stone-300 hover:text-white hover:bg-stone-800 cursor-pointer"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 sm:p-6 overflow-y-auto space-y-5">
+        <!-- Core Conjunction Reference Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs">
+            <div class="font-extrabold text-indigo-950 flex items-center justify-between">
+              <span>Direct Condition</span>
+              <span class="font-mono-code px-1.5 py-0.5 rounded bg-indigo-200/80 text-indigo-950">if</span>
+            </div>
+            <p class="text-indigo-900 mt-1 leading-relaxed">
+              Affects the result directly as a positive trigger, requirement, or Plan B contingency.
+            </p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs">
+            <div class="font-extrabold text-amber-950 flex items-center justify-between">
+              <span>Negative Exception</span>
+              <span class="font-mono-code px-1.5 py-0.5 rounded bg-amber-200/80 text-amber-950">unless</span>
+            </div>
+            <p class="text-amber-900 mt-1 leading-relaxed">
+              Means “except if” / “only if not”; introduces the sole condition that prevents the main result.
+            </p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs">
+            <div class="font-extrabold text-emerald-950 flex items-center justify-between">
+              <span>Irrelevant to Outcome</span>
+              <span class="font-mono-code px-1.5 py-0.5 rounded bg-emerald-200/80 text-emerald-950">whether or not</span>
+            </div>
+            <p class="text-emerald-900 mt-1 leading-relaxed">
+              Does NOT affect the result—the main clause holds true regardless of either outcome.
+            </p>
+          </div>
+        </div>
+
+        <!-- Complete 30-Item List -->
+        <div id="teacher-key-list" class="divide-y divide-stone-200 border border-stone-200 rounded-2xl overflow-hidden"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * 30 Organic, Everyday Sentence Pairs with Varied Grammar & Mixed Clause Ordering
+     */
+    const SENTENCE_PAIRS = [
+      {
+        id: 1,
+        clauseA: { text: "you leave right now", role: "condition" },
+        clauseB: { text: "you beat the rush-hour traffic", role: "main" },
+        grammarTag: "Simple Present (Real Condition)",
+        primaryConjunction: "if",
+        logicCategory: "direct",
+        explanation: {
+          headline: "It affects the result directly as a positive trigger.",
+          detail: "Leaving right now is the exact condition needed to beat the traffic. When the condition happens, the result follows.",
+          contrast: "Using 'unless' would mean you beat traffic in every situation EXCEPT leaving now—which makes no sense."
+        },
+        meaningShift: {
+          if: "Leaving right now causes you to beat the traffic.",
+          unless: "You beat the traffic in all cases except if you leave now (illogical).",
+          "whether or not": "You beat the traffic regardless of when you leave (ignores rush hour)."
+        }
+      },
+      {
+        id: 2,
+        clauseA: { text: "they are not speaking to each other again", role: "main" },
+        clauseB: { text: "she apologizes first", role: "condition" },
+        grammarTag: "Present Continuous + Simple Present",
+        primaryConjunction: "unless",
+        logicCategory: "exception",
+        explanation: {
+          headline: "It presents an exception that prevents an ongoing result.",
+          detail: "Notice that the Main Result comes FIRST here! Their silence continues except in one specific case: her apology.",
+          contrast: "Using 'if' here reverses the logic, making her apology the cause of their silence."
+        },
+        meaningShift: {
+          unless: "Their silence continues, and only her apology will change it.",
+          if: "Her apology is what makes them stop speaking to each other.",
+          "whether or not": "They stop speaking regardless of whether she apologizes."
+        }
+      },
+      {
+        id: 3,
+        clauseA: { text: "he gets the job offer", role: "condition" },
+        clauseB: { text: "we are celebrating tonight", role: "main" },
+        grammarTag: "Simple Present + Present Continuous (Future Plan)",
+        primaryConjunction: "whether or not",
+        logicCategory: "irrelevant",
+        explanation: {
+          headline: "It does NOT affect the result—the celebration happens either way.",
+          detail: "Tonight's dinner/celebration is happening regardless of the hiring decision (either to celebrate the offer or to cheer him up!).",
+          contrast: "'If' would make the celebration strictly dependent on getting hired."
+        },
+        meaningShift: {
+          "whether or not": "Tonight's celebration happens in both outcomes (hired or not).",
+          if: "We only celebrate if he actually gets the job.",
+          unless: "We celebrate only in the case that he fails to get the job."
+        }
+      },
+      {
+        id: 4,
+        clauseA: { text: "those plants die in this summer heat", role: "main" },
+        clauseB: { text: "you water them once a week", role: "condition" },
+        grammarTag: "Simple Present (General Truth)",
+        primaryConjunction: "unless",
+        logicCategory: "exception",
+        explanation: {
+          headline: "It presents a necessary safeguard against a negative outcome.",
+          detail: "The main result appears first. Weekly watering is the sole exception that stops the plants from dying.",
+          contrast: "Saying 'They die if you water them' implies watering kills them!"
+        },
+        meaningShift: {
+          unless: "Without weekly watering, the plants die.",
+          if: "Watering the plants once a week causes them to die.",
+          "whether or not": "The plants die no matter how often you water them."
+        }
+      },
+      {
+        id: 5,
+        clauseA: { text: "the barista remembers my complicated order", role: "condition" },
+        clauseB: { text: "I always leave an extra tip", role: "main" },
+        grammarTag: "Habitual Simple Present",
+        primaryConjunction: "if",
+        logicCategory: "direct",
+        explanation: {
+          headline: "It affects the result directly as a rewarding trigger.",
+          detail: "Remembering the order triggers the extra tip. This expresses a consistent cause-and-effect habit.",
+          contrast: "'Unless' would mean you tip extra every time the barista forgets your order."
+        },
+        meaningShift: {
+          if: "Remembering the order earns the barista an extra tip.",
+          unless: "I leave an extra tip every time the barista forgets my order.",
+          "whether or not": "I always leave an extra tip regardless of order accuracy."
+        }
+      },
+      {
+        id: 6,
+        clauseA: { text: "leave the package on the back porch", role: "main" },
+        clauseB: { text: "the courier arrives while we are out", role: "condition" },
+        grammarTag: "Imperative Main Clause + Simple Present",
+        primaryConjunction: "if",
+        logicCategory: "direct",
+        explanation: {
+          headline: "It gives a conditional instruction triggered by a specific event.",
+          detail: "The main clause is an imperative command ('Leave...'). That action applies only on the condition that the courier arrives.",
+          contrast: "Starting with the imperative main clause flows naturally without needing a comma."
+        },
+        meaningShift: {
+          if: "When the courier arrives, follow the instruction to leave it on the porch.",
+          unless: "Leave it on the porch at all times except when the courier arrives (nonsensical).",
+          "whether or not": "Leave it on the porch regardless of the courier's arrival."
+        }
+      },
+      {
+        id: 7,
+        clauseA: { text: "nobody knows you are struggling", role: "main" },
+        clauseB: { text: "you speak up and ask for help", role: "condition" },
+        grammarTag: "Simple Present + Present Continuous",
+        primaryConjunction: "unless",
+        logicCategory: "exception",
+        explanation: {
+          headline: "It presents an exception that breaks an ongoing situation.",
+          detail: "People stay unaware by default; speaking up is the only condition that changes their awareness.",
+          contrast: "Using 'if' here reverses cause and effect ('Nobody knows if you ask for help')."
+        },
+        meaningShift: {
+          unless: "People stay unaware except if you ask for help.",
+          if: "Asking for help somehow causes nobody to know you're struggling.",
+          "whether or not": "Nobody knows you're struggling even if you ask for help."
+        }
+      },
+      {
+        id: 8,
+        clauseA: { text: "you feel completely ready", role: "condition" },
+        clauseB: { text: "the live audition starts promptly at noon", role: "main" },
+        grammarTag: "Stative Verb + Scheduled Simple Present",
+        primaryConjunction: "whether or not",
+        logicCategory: "irrelevant",
+        explanation: {
+          headline: "It does NOT affect the result—the schedule is fixed.",
+          detail: "The audition clock is independent of your personal readiness. Both possibilities (ready or unready) lead to the same 12:00 PM start.",
+          contrast: "Using 'if' would falsely suggest the judges wait until you feel ready."
+        },
+        meaningShift: {
+          "whether or not": "Noon is the start time regardless of your readiness.",
+          if: "The audition only begins once you feel ready.",
+          unless: "The audition starts at noon only when you don't feel ready."
+        }
+      },
+      {
+        id: 9,
+        clauseA: { text: "we take the coastal highway", role: "condition" },
+        clauseB: { text: "the drive takes an extra forty minutes", role: "main" },
+        grammarTag: "Simple Present (Factual Consequence)",
+        primaryConjunction: "if",
+        logicCategory: "direct",
+        explanation: {
+          headline: "It affects the result directly by adding travel time.",
+          detail: "Choosing the coastal route is the condition that produces the longer drive time.",
+          contrast: "'Unless' would imply every other route takes 40 minutes longer than the coastal highway."
+        },
+        meaningShift: {
+          if: "Taking the coastal route adds forty minutes to the trip.",
+          unless: "The drive takes forty extra minutes on every route except the coastal one.",
+          "whether or not": "The drive takes forty extra minutes no matter which road we take."
+        }
+      },
+      {
+        id: 10,
+        clauseA: { text: "he sets three separate alarms", role: "condition" },
+        clauseB: { text: "he oversleeps for his early shift", role: "main" },
+        grammarTag: "Habitual Simple Present",
+        primaryConjunction: "unless",
+        logicCategory: "exception",
+        explanation: {
+          headline: "It presents an exception needed to prevent a recurring problem.",
+          detail: "Oversleeping is his default pattern; setting three alarms is the single safeguard that prevents it.",
+          contrast: "With 'if', setting three alarms would magically cause him to oversleep."
+        },
+        meaningShift: {
+          unless: "Without three alarms, he oversleeps.",
+          if: "Setting three alarms causes him to oversleep.",
+          "whether or not": "He oversleeps even when he sets three alarms."
+        }
+      },
+      {
+        id: 11,
+        clauseA: { text: "turn the speakers down right away", role: "main" },
+        clauseB: { text: "the neighbors knock on the wall", role: "condition" },
+        grammarTag: "Imperative + Simple Present",
+        primaryConjunction: "if",
+        logicCategory: "direct",
+        explanation: {
+          headline: "It sets a trigger condition for an immediate action.",
+          detail: "Knocking on the wall is the signal that triggers the imperative instruction to lower the volume.",
+          contrast: "Starting with the main clause ('Turn the speakers down...') keeps the command direct and avoids a comma."
+        },
+        meaningShift: {
+          if: "Lower the volume when the neighbors knock.",
+          unless: "Keep lowering the volume except when the neighbors knock.",
+          "whether or not": "Lower the volume regardless of whether the neighbors knock."
+        }
+      },
+      {
+        id: 12,
+        clauseA: { text: "she loves the sweater or exchanges it later", role: "condition" },
+        clauseB: { text: "my aunt always sends a handwritten thank-you card", role: "main" },
+        grammarTag: "Compound Condition + Habitual Main Clause",
+        primaryConjunction: "whether or not",
+        logicCategory: "irrelevant",
+        explanation: {
+          headline: "It does NOT affect the result—her politeness is constant.",
+          detail: "Her habit of sending a card does not depend on how she feels about the gift.",
+          contrast: "'If' would make her gratitude conditional on liking the sweater."
+        },
+        meaningShift: {
+          "whether or not": "She sends a card in either case.",
+          if: "She only sends a thank-you card when she loves the gift.",
+          unless: "She only sends a thank-you card when she dislikes the gift."
+        }
+      },
+      {
+        id: 13,
+        clauseA: { text: "you double-check the street number", role: "condition" },
+        clauseB: { text: "the rideshare driver drops you off at the wrong gate", role: "main" },
+        grammarTag: "Simple Present (Preventative Condition)",
+        primaryConjunction: "unless",
+        logicCategory: "exception",
+        explanation: {
+          headline: "It presents a preventative action that stops an error.",
+          detail: "Getting dropped at the wrong gate happens by default if you fail to verify the number.",
+          contrast: "Using 'if' here makes double-checking cause the mistake!"
+        },
+        meaningShift: {
+          unless: "If you don't check the number, you end up at the wrong gate.",
+          if: "Checking the street number makes the driver go to the wrong gate.",
+          "whether or not": "The driver drops you at the wrong gate even if you check."
+        }
+      },
+      {
+        id: 14,
+        clauseA: { text: "book a table online before six", role: "main" },
+        clauseB: { text: "you want to eat on the patio tonight", role: "condition" },
+        grammarTag: "Imperative + Stative Verb 'want'",
+        primaryConjunction: "if",
+        logicCategory: "direct",
+        explanation: {
+          headline: "It links a desired goal (condition) with a recommended action.",
+          detail: "Wanting a patio seat is the condition that makes booking early necessary.",
+          contrast: "Notice how 'Book a table... if you want...' flows naturally without any comma."
+        },
+        meaningShift: {
+          if: "Wanting a patio seat means you should book early.",
+          unless: "Book a table early only if you do NOT want to sit on the patio.",
+          "whether or not": "Book early regardless of where you want to sit."
+        }
+      },
+      {
+        id: 15,
+        clauseA: { text: "the sauce burns to the bottom of the pan", role: "main" },
+        clauseB: { text: "you stir it gently every minute", role: "condition" },
+        grammarTag: "Simple Present (Cooking Cause & Effect)",
+        primaryConjunction: "unless",
+        logicCategory: "exception",
+        explanation: {
+          headline: "It presents the exact condition required to prevent a bad result.",
+          detail: "Burning occurs naturally unless interrupted by regular stirring.",
+          contrast: "'The sauce burns if you stir it' gives terrible cooking advice!"
+        },
+        meaningShift: {
+          unless: "Without gentle stirring, the sauce burns.",
+          if: "Stirring the sauce makes it burn.",
+          "whether or not": "The sauce burns even if you stir it constantly."
+        }
+      },
+      {
+        id: 16,
+        clauseA: { text: "my phone battery dies on a trip", role: "condition" },
+        clauseB: { text: "I keep a compact power bank in my jacket pocket", role: "main" },
+        grammarTag: "Simple Present (Preparedness Habit)",
+        primaryConjunction: "if",
+        logicCategory: "direct",
+        explanation: {
+          headline: "It frames a contingency situation and its backup response.",
+          detail: "In everyday English, 'if' often introduces a backup plan ('In case my battery dies, I have a charger ready').",
+          contrast: "'Unless' would mean you only carry a charger when your battery is full."
+        },
+        meaningShift: {
+          if: "For the situation where my battery dies, I have a backup charger.",
+          unless: "I carry a charger only when my battery isn't dead.",
+          "whether or not": "I always carry a power bank regardless of battery life."
+        }
+      },
+      {
+        id: 17,
+        clauseA: { text: "the house stays on the market through winter", role: "main" },
+        clauseB: { text: "both sides compromise on the inspection repairs", role: "condition" },
+        grammarTag: "Simple Present (Negotiation Outcome)",
+        primaryConjunction: "unless",
+        logicCategory: "exception",
+        explanation: {
+          headline: "It identifies the single breakthrough needed to change the status quo.",
+          detail: "The house remains unsold except in the case that both sides compromise.",
+          contrast: "Using 'if' here implies compromising keeps the house unsold."
+        },
+        meaningShift: {
+          unless: "Without a compromise, the house remains unsold all winter.",
+          if: "Compromising causes the house to stay unsold.",
+          "whether or not": "The house stays unsold even if they compromise."
+        }
+      },
+      {
+        id: 18,
+        clauseA: { text: "send me a quick text from the station", role: "main" },
+        clauseB: { text: "your commuter train is running behind schedule", role: "condition" },
+        grammarTag: "Imperative + Present Continuous",
+        primaryConjunction: "if",
+        logicCategory: "direct",
+        explanation: {
+          headline: "It specifies the exact trigger for sending a message.",
+          detail: "You don't need a text if the train is on time—only if it is running late.",
+          contrast: "Placing the imperative first puts the requested action front and center."
+        },
+        meaningShift: {
+          if: "Text me in the event that your train is delayed.",
+          unless: "Text me every time your train is on time, but not when it's late.",
+          "whether or not": "Text me from the station regardless of whether the train is late."
+        }
+      },
+      {
+        id: 19,
+        clauseA: { text: "you bring a heavy sweater", role: "condition" },
+        clauseB: { text: "the ocean breeze feels freezing after sunset", role: "main" },
+        grammarTag: "Simple Present (Environmental Reality)",
+        primaryConjunction: "whether or not",
+        logicCategory: "irrelevant",
+        explanation: {
+          headline: "It does NOT affect the result—the weather doesn't care what you pack.",
+          detail: "The temperature drops after sunset regardless of whether you bring a sweater (though bringing one helps you handle it!).",
+          contrast: "'If' would imply that bringing a sweater somehow makes the ocean breeze cold."
+        },
+        meaningShift: {
+          "whether or not": "It gets freezing after sunset either way.",
+          if: "Bringing a sweater causes the breeze to feel freezing.",
+          unless: "It feels freezing only when you forget your sweater."
+        }
+      },
+      {
+        id: 20,
+        clauseA: { text: "we have plenty of chairs for everyone", role: "main" },
+        clauseB: { text: "three extra guests show up unannounced", role: "condition" },
+        grammarTag: "Simple Present (Capacity Check)",
+        primaryConjunction: "unless",
+        logicCategory: "exception",
+        explanation: {
+          headline: "It introduces the one exception that would break a current advantage.",
+          detail: "Right now there are enough chairs; only the sudden arrival of unannounced guests would ruin that.",
+          contrast: "If you used 'if', it would mean we ONLY have enough chairs when extra unannounced guests arrive!"
+        },
+        meaningShift: {
+          unless: "We have enough seats, except if extra unannounced guests arrive.",
+          if: "Extra unannounced guests arriving is what gives us enough seats.",
+          "whether or not": "We have enough chairs even if extra guests show up."
+        }
+      },
+      {
+        id: 21,
+        clauseA: { text: "the bakery sells out of sourdough loaves", role: "condition" },
+        clauseB: { text: "grab a seeded rye instead", role: "main" },
+        grammarTag: "Simple Present + Imperative Backup Plan",
+        primaryConjunction: "if",
+        logicCategory: "direct",
+        explanation: {
+          headline: "It sets up a Plan B triggered by a specific condition.",
+          detail: "Buying rye bread is only triggered if the sourdough is sold out.",
+          contrast: "'Unless' would mean you should buy rye bread whenever sourdough IS available."
+        },
+        meaningShift: {
+          if: "When sourdough is gone, buy seeded rye as a substitute.",
+          unless: "Buy seeded rye except when sourdough is sold out.",
+          "whether or not": "Buy seeded rye regardless of sourdough availability."
+        }
+      },
+      {
+        id: 22,
+        clauseA: { text: "your fingers never build clean muscle memory", role: "main" },
+        clauseB: { text: "you practice those guitar chords slowly at first", role: "condition" },
+        grammarTag: "Simple Present with 'never'",
+        primaryConjunction: "unless",
+        logicCategory: "exception",
+        explanation: {
+          headline: "It states the sole condition that prevents permanent stagnation.",
+          detail: "Without slow practice, muscle memory never develops. Slow practice is the essential exception.",
+          contrast: "Watch out: 'Your fingers never build muscle memory if you practice slowly' reverses the truth of music training!"
+        },
+        meaningShift: {
+          unless: "Without slow practice, clean muscle memory never develops.",
+          if: "Practicing slowly prevents your fingers from building muscle memory.",
+          "whether or not": "Your fingers never build muscle memory even if you practice slowly."
+        }
+      },
+      {
+        id: 23,
+        clauseA: { text: "the Wi-Fi drops during the upload", role: "condition" },
+        clauseB: { text: "your draft is saved automatically in the browser", role: "main" },
+        grammarTag: "Passive Voice + Simple Present",
+        primaryConjunction: "whether or not",
+        logicCategory: "irrelevant",
+        explanation: {
+          headline: "It does NOT affect the result—auto-save works in both states.",
+          detail: "The local browser draft is saved continuously whether the connection stays up or drops.",
+          contrast: "'If' would imply auto-save ONLY activates when the Wi-Fi breaks."
+        },
+        meaningShift: {
+          "whether or not": "Your draft is saved automatically in both online and offline states.",
+          if: "The app only saves your draft when the Wi-Fi disconnects.",
+          unless: "The app saves your draft only while Wi-Fi remains connected."
+        }
+      },
+      {
+        id: 24,
+        clauseA: { text: "the mechanic finishes the brake inspection before noon", role: "condition" },
+        clauseB: { text: "we can still catch our afternoon ferry", role: "main" },
+        grammarTag: "Simple Present + Light Modal 'can'",
+        primaryConjunction: "if",
+        logicCategory: "direct",
+        explanation: {
+          headline: "It identifies the positive condition required to catch the ferry.",
+          detail: "Finishing before noon is the exact requirement that allows us to make the ferry.",
+          contrast: "Compare with 'unless': 'We miss our afternoon ferry unless the mechanic finishes before noon.'"
+        },
+        meaningShift: {
+          if: "Finishing before noon enables us to catch the ferry.",
+          unless: "We can catch the ferry in every case except if he finishes before noon.",
+          "whether or not": "We can catch the afternoon ferry regardless of when the car is done."
+        }
+      },
+      {
+        id: 25,
+        clauseA: { text: "I get terrible headaches by mid-afternoon", role: "main" },
+        clauseB: { text: "I drink at least two glasses of water before lunch", role: "condition" },
+        grammarTag: "Habitual Simple Present",
+        primaryConjunction: "unless",
+        logicCategory: "exception",
+        explanation: {
+          headline: "It states the protective habit that prevents a recurring symptom.",
+          detail: "Headaches happen reliably except when prevented by drinking water before lunch.",
+          contrast: "Using 'if' here would mean drinking water causes terrible headaches."
+        },
+        meaningShift: {
+          unless: "If I don't drink water before lunch, I get headaches.",
+          if: "Drinking water before lunch gives me terrible headaches.",
+          "whether or not": "I get headaches no matter how much water I drink."
+        }
+      },
+      {
+        id: 26,
+        clauseA: { text: "the museum offers free admission on Sundays", role: "condition" },
+        clauseB: { text: "the line wraps around the entire block", role: "main" },
+        grammarTag: "Simple Present (Cause & Effect)",
+        primaryConjunction: "if",
+        logicCategory: "direct",
+        explanation: {
+          headline: "It describes a predictable result triggered by a specific policy.",
+          detail: "Free admission is the condition that draws huge crowds and creates the long line.",
+          contrast: "Both clauses use simple present to express a reliable pattern."
+        },
+        meaningShift: {
+          if: "When admission is free, a massive line forms.",
+          unless: "A massive line forms except on free-admission Sundays.",
+          "whether or not": "The line wraps around the block regardless of ticket prices."
+        }
+      },
+      {
+        id: 27,
+        clauseA: { text: "the final whistle has blown yet", role: "condition" },
+        clauseB: { text: "fans are required to stay in their seats until security opens the gates", role: "main" },
+        grammarTag: "Present Perfect + Passive Obligation",
+        primaryConjunction: "whether or not",
+        logicCategory: "irrelevant",
+        explanation: {
+          headline: "It does NOT affect the result—the safety rule applies in both states.",
+          detail: "Fans must remain seated regardless of whether the whistle has blown or not.",
+          contrast: "'If' would mean the rule only applies after the whistle blows."
+        },
+        meaningShift: {
+          "whether or not": "Fans must stay seated regardless of the whistle.",
+          if: "Fans are only required to stay seated once the whistle has blown.",
+          unless: "Fans must stay seated only until the whistle blows."
+        }
+      },
+      {
+        id: 28,
+        clauseA: { text: "you store fresh herbs in a damp paper towel", role: "condition" },
+        clauseB: { text: "they wilt within two days in the fridge", role: "main" },
+        grammarTag: "Simple Present (Kitchen Tip)",
+        primaryConjunction: "unless",
+        logicCategory: "exception",
+        explanation: {
+          headline: "It gives the one storage method that prevents rapid spoiling.",
+          detail: "Wilting happens quickly except if you wrap the herbs in a damp towel.",
+          contrast: "Saying 'Herbs wilt if you store them in a damp towel' gives backwards kitchen advice."
+        },
+        meaningShift: {
+          unless: "Without a damp paper towel, fresh herbs wilt in two days.",
+          if: "Storing herbs in a damp towel makes them wilt quickly.",
+          "whether or not": "Fresh herbs wilt in two days no matter how you store them."
+        }
+      },
+      {
+        id: 29,
+        clauseA: { text: "keep your boarding pass handy on your phone", role: "main" },
+        clauseB: { text: "an agent asks to verify your boarding group", role: "condition" },
+        grammarTag: "Imperative + Simple Present",
+        primaryConjunction: "if",
+        logicCategory: "direct",
+        explanation: {
+          headline: "It prepares for a likely checkpoint condition.",
+          detail: "Keep your phone accessible so you are ready on the condition that an agent asks to check it.",
+          contrast: "Starting with the imperative main clause avoids needing a comma before 'if'."
+        },
+        meaningShift: {
+          if: "Have your pass ready for the case where an agent asks for it.",
+          unless: "Keep your pass handy except when an agent asks to see it.",
+          "whether or not": "Keep your pass handy regardless of whether an agent asks."
+        }
+      },
+      {
+        id: 30,
+        clauseA: { text: "everyone signs the digital waiver by Friday", role: "condition" },
+        clauseB: { text: "our group reservation is automatically canceled", role: "main" },
+        grammarTag: "Simple Present + Passive Result",
+        primaryConjunction: "unless",
+        logicCategory: "exception",
+        explanation: {
+          headline: "It sets a mandatory deadline that prevents cancellation.",
+          detail: "Cancellation is automatic except in the case that every member signs by Friday.",
+          contrast: "'If everyone signs, it is canceled' would punish the group for following the rules!"
+        },
+        meaningShift: {
+          unless: "If everyone doesn't sign by Friday, the reservation is canceled.",
+          if: "Everyone signing by Friday triggers a cancellation.",
+          "whether or not": "Our reservation is canceled even if everyone signs."
+        }
+      }
+    ];
+
+    const LOGIC_OPTIONS = [
+      {
+        id: "direct",
+        conjunction: "if",
+        label: "Direct Condition",
+        subtitle: "Condition triggers the result directly as a positive requirement or Plan B.",
+        badgeClass: "bg-indigo-100 text-indigo-900 border-indigo-200",
+        activeClass: "border-indigo-600 bg-indigo-50/70 ring-2 ring-indigo-500"
+      },
+      {
+        id: "exception",
+        conjunction: "unless",
+        label: "Negative Exception",
+        subtitle: "Exception prevents the result ('only if not'); without it, the result happens.",
+        badgeClass: "bg-amber-100 text-amber-900 border-amber-200",
+        activeClass: "border-amber-600 bg-amber-50/70 ring-2 ring-amber-500"
+      },
+      {
+        id: "irrelevant",
+        conjunction: "whether or not",
+        label: "Irrelevant to Outcome",
+        subtitle: "Condition does NOT affect the result—the outcome stays the same either way.",
+        badgeClass: "bg-emerald-100 text-emerald-900 border-emerald-200",
+        activeClass: "border-emerald-600 bg-emerald-50/70 ring-2 ring-emerald-500"
+      }
+    ];
+
+    // Application State
+    const state = {
+      filterMode: "all",
+      currentIndex: 0,
+      selectedLogic: null,
+      selectedConjunction: null,
+      clauseOrder: "condition-first",
+      isSubmitted: false,
+      showMeaningShift: false,
+      completedMap: {}, // { [id]: { isCorrect: boolean } }
+      streak: 0
+    };
+
+    // Helpers
+    function capitalizeFirst(str) {
+      if (!str) return "";
+      return str.charAt(0).toUpperCase() + str.slice(1);
+    }
+
+    function getFilteredItems() {
+      if (state.filterMode === "all") return SENTENCE_PAIRS;
+      return SENTENCE_PAIRS.filter((item) => item.primaryConjunction === state.filterMode);
+    }
+
+    function getCurrentItem() {
+      const items = getFilteredItems();
+      return items[state.currentIndex] || items[0];
+    }
+
+    function buildCombinedSentence(item, conjunction, order) {
+      const condText = item.clauseA.role === "condition" ? item.clauseA.text : item.clauseB.text;
+      const mainText = item.clauseA.role === "main" ? item.clauseA.text : item.clauseB.text;
+
+      if (order === "condition-first") {
+        return {
+          html: `<span class="inline-block px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-950 font-bold">${capitalizeFirst(conjunction)}</span> ${condText}<span class="inline-block px-1.5 mx-0.5 rounded bg-amber-300 text-stone-950 font-extrabold">,</span> ${mainText}.`,
+          plain: `${capitalizeFirst(conjunction)} ${condText}, ${mainText}.`,
+          badge: "Comma Required",
+          rule: "Dependent conditional clause comes first → comma required before the main clause."
+        };
+      } else {
+        return {
+          html: `${capitalizeFirst(mainText)} <span class="inline-block px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-950 font-bold">${conjunction}</span> ${condText}.`,
+          plain: `${capitalizeFirst(mainText)} ${conjunction} ${condText}.`,
+          badge: "No Comma Needed",
+          rule: "Independent main clause comes first → no comma needed before the conjunction."
+        };
+      }
+    }
+
+    // Core Render Function
+    function render() {
+      const items = getFilteredItems();
+      const item = getCurrentItem();
+
+      // Header progress & stats
+      const masteredCount = Object.values(state.completedMap).filter((v) => v.isCorrect).length;
+      const attemptedCount = Object.keys(state.completedMap).length;
+      document.getElementById("mastered-count").textContent = masteredCount;
+      document.getElementById("streak-count").textContent = state.streak;
+      document.getElementById("progress-bar").style.width = `${Math.round((attemptedCount / SENTENCE_PAIRS.length) * 100)}%`;
+
+      const resetBtn = document.getElementById("reset-btn");
+      if (attemptedCount > 0) {
+        resetBtn.classList.remove("hidden");
+      } else {
+        resetBtn.classList.add("hidden");
+      }
+
+      // Filter buttons active styling
+      document.querySelectorAll(".filter-btn").forEach((btn) => {
+        const isActive = btn.dataset.filter === state.filterMode;
+        btn.className = isActive
+          ? "filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-stone-900 text-white cursor-pointer"
+          : "filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-stone-100 text-stone-600 hover:bg-stone-200 cursor-pointer";
+      });
+
+      // Pagination counters & buttons
+      document.getElementById("current-item-num").textContent = state.currentIndex + 1;
+      document.getElementById("total-filtered-num").textContent = items.length;
+      document.getElementById("prev-btn").disabled = state.currentIndex === 0;
+
+      // Item Header Info
+      document.getElementById("badge-item-id").textContent = `#${item.id}`;
+      document.getElementById("grammar-tag").textContent = item.grammarTag;
+
+      // Clause A & Clause B Cards
+      renderClauseCard("a", item.clauseA);
+      renderClauseCard("b", item.clauseB);
+
+      // Step 1: Logic Cards
+      const logicGrid = document.getElementById("logic-options-grid");
+      logicGrid.innerHTML = LOGIC_OPTIONS.map((opt) => {
+        const isSelected = state.selectedLogic === opt.id;
+        return `
+          <button
+            type="button"
+            data-logic="${opt.id}"
+            ${state.isSubmitted ? "disabled" : ""}
+            class="logic-card tactile-card text-left p-4 rounded-2xl border-2 flex flex-col justify-between cursor-pointer ${
+              isSelected ? opt.activeClass : "border-stone-200 bg-white hover:border-stone-300"
+            } ${state.isSubmitted ? "opacity-90 cursor-default" : ""}"
+          >
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="font-extrabold text-sm text-stone-900">${opt.label}</span>
+                <span class="font-mono-code text-xs font-bold px-2 py-0.5 rounded border ${opt.badgeClass}">
+                  ${opt.conjunction}
+                </span>
+              </div>
+              <p class="text-xs text-stone-600 leading-relaxed">${opt.subtitle}</p>
+            </div>
+          </button>
+        `;
+      }).join("");
+
+      // Attach listeners to logic cards
+      document.querySelectorAll(".logic-card").forEach((card) => {
+        card.addEventListener("click", () => {
+          if (state.isSubmitted) return;
+          const chosenId = card.dataset.logic;
+          const opt = LOGIC_OPTIONS.find((o) => o.id === chosenId);
+          state.selectedLogic = chosenId;
+          if (opt) state.selectedConjunction = opt.conjunction;
+          render();
+        });
+      });
+
+      // Step 2: Order Switcher styling
+      const btnCondFirst = document.getElementById("order-cond-first");
+      const btnMainFirst = document.getElementById("order-main-first");
+      if (state.clauseOrder === "condition-first") {
+        btnCondFirst.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-white text-stone-900 shadow-xs";
+        btnMainFirst.className = "px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-stone-600 hover:text-stone-900";
+      } else {
+        btnMainFirst.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-white text-stone-900 shadow-xs";
+        btnCondFirst.className = "px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-stone-600 hover:text-stone-900";
+      }
+
+      // Conjunction Pills styling
+      document.querySelectorAll(".conj-pill").forEach((pill) => {
+        const conj = pill.dataset.conj;
+        const isSelected = state.selectedConjunction === conj;
+        pill.disabled = state.isSubmitted;
+        if (isSelected) {
+          pill.className = "conj-pill px-3.5 py-1.5 rounded-xl text-xs font-mono-code font-bold border-2 border-stone-900 bg-stone-900 text-amber-300 shadow-xs cursor-pointer";
+        } else {
+          pill.className = "conj-pill px-3.5 py-1.5 rounded-xl text-xs font-mono-code font-bold border-2 border-stone-200 bg-white text-stone-700 hover:border-stone-400 cursor-pointer";
+        }
+      });
+
+      // Live Sentence Preview
+      const previewContent = document.getElementById("live-preview-content");
+      const punctBadge = document.getElementById("punctuation-badge");
+      const punctNote = document.getElementById("punctuation-rule-note");
+
+      if (state.selectedConjunction) {
+        const built = buildCombinedSentence(item, state.selectedConjunction, state.clauseOrder);
+        previewContent.innerHTML = built.html;
+        punctBadge.textContent = built.badge;
+        punctBadge.classList.remove("hidden");
+        punctNote.innerHTML = `<svg class="w-3.5 h-3.5 text-indigo-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span>${built.rule}</span>`;
+        punctNote.classList.remove("hidden");
+      } else {
+        previewContent.innerHTML = `<span class="text-sm text-stone-400 italic">Complete Step 1 (Logical Relationship) or pick a conjunction above to construct your sentence...</span>`;
+        punctBadge.classList.add("hidden");
+        punctNote.classList.add("hidden");
+      }
+
+      // Verify Button & Feedback Panel
+      const submitRow = document.getElementById("submit-row");
+      const verifyBtn = document.getElementById("verify-btn");
+      const feedbackPanel = document.getElementById("feedback-panel");
+
+      if (!state.isSubmitted) {
+        submitRow.classList.remove("hidden");
+        verifyBtn.disabled = !(state.selectedLogic && state.selectedConjunction);
+        feedbackPanel.classList.add("hidden");
+      } else {
+        submitRow.classList.add("hidden");
+        feedbackPanel.classList.remove("hidden");
+
+        const isCorrect =
+          state.selectedConjunction === item.primaryConjunction &&
+          state.selectedLogic === item.logicCategory;
+
+        feedbackPanel.className = isCorrect
+          ? "rounded-2xl border-2 p-5 sm:p-6 space-y-4 bg-emerald-50/85 border-emerald-300"
+          : "rounded-2xl border-2 p-5 sm:p-6 space-y-4 bg-rose-50/85 border-rose-300";
+
+        document.getElementById("feedback-icon").innerHTML = isCorrect
+          ? `<svg class="w-6 h-6 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`
+          : `<svg class="w-6 h-6 text-rose-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`;
+
+        const fbTitle = document.getElementById("feedback-title");
+        fbTitle.className = isCorrect ? "font-extrabold text-base text-emerald-950" : "font-extrabold text-base text-rose-950";
+        fbTitle.textContent = isCorrect
+          ? `Spot on! "${item.primaryConjunction.toUpperCase()}" matches the logical relationship.`
+          : `Not quite — the best logical fit here is "${item.primaryConjunction.toUpperCase()}".`;
+
+        document.getElementById("feedback-headline").textContent = item.explanation.headline;
+        document.getElementById("feedback-detail").textContent = item.explanation.detail;
+        document.getElementById("feedback-contrast").innerHTML = `<strong>Contrast Tip:</strong> ${item.explanation.contrast}`;
+
+        // Meaning Shift Drawer
+        const drawer = document.getElementById("meaning-shift-drawer");
+        const toggleLabel = document.getElementById("toggle-meaning-label");
+        if (state.showMeaningShift) {
+          drawer.classList.remove("hidden");
+          toggleLabel.textContent = "Hide Meaning-Shift Comparison";
+          const list = document.getElementById("meaning-shift-list");
+          list.innerHTML = ["if", "unless", "whether or not"]
+            .map((conj) => {
+              const isNatural = conj === item.primaryConjunction;
+              return `
+                <div class="p-2.5 rounded-xl border ${isNatural ? "bg-indigo-50/80 border-indigo-200" : "bg-stone-50 border-stone-200"}">
+                  <div class="flex items-center gap-2 mb-0.5">
+                    <span class="font-mono-code font-bold uppercase text-stone-900">${conj}</span>
+                    ${isNatural ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-600 text-white">Natural Fit</span>` : ""}
+                  </div>
+                  <p class="text-stone-700">${item.meaningShift[conj]}</p>
+                </div>
+              `;
+            })
+            .join("");
+        } else {
+          drawer.classList.add("hidden");
+          toggleLabel.textContent = "Compare Meaning Shifts (If vs. Unless vs. Whether or not)";
+        }
+      }
+
+      // Render 30-item Navigator Grid
+      document.getElementById("nav-count-label").textContent = items.length;
+      const navGrid = document.getElementById("navigator-grid");
+      navGrid.innerHTML = items
+        .map((navItem, idx) => {
+          const status = state.completedMap[navItem.id];
+          const isCurrent = idx === state.currentIndex;
+          let cls = "bg-stone-100 text-stone-600 hover:bg-stone-200 border-transparent";
+          if (status?.isCorrect) {
+            cls = "bg-emerald-100 text-emerald-900 border-emerald-300 font-bold";
+          } else if (status && !status.isCorrect) {
+            cls = "bg-rose-100 text-rose-900 border-rose-300 font-bold";
+          }
+          if (isCurrent) {
+            cls += " ring-2 ring-indigo-600 ring-offset-1";
+          }
+          return `<button type="button" data-nav-idx="${idx}" class="nav-cell h-8 rounded-lg text-xs font-semibold border transition cursor-pointer ${cls}">${navItem.id}</button>`;
+        })
+        .join("");
+
+      document.querySelectorAll(".nav-cell").forEach((cell) => {
+        cell.addEventListener("click", () => {
+          navigateTo(parseInt(cell.dataset.navIdx, 10));
+        });
+      });
+    }
+
+    function renderClauseCard(letter, clauseObj) {
+      const cardEl = document.getElementById(`card-idea-${letter}`);
+      const badgeEl = document.getElementById(`role-badge-${letter}`);
+      const textEl = document.getElementById(`text-idea-${letter}`);
+
+      const isCond = clauseObj.role === "condition";
+      cardEl.className = isCond
+        ? "p-4 sm:p-5 rounded-2xl border-2 bg-indigo-50/45 border-indigo-200/90 transition"
+        : "p-4 sm:p-5 rounded-2xl border-2 bg-white border-stone-200 transition";
+
+      badgeEl.className = isCond
+        ? "text-[11px] font-bold px-2.5 py-0.5 rounded-lg bg-indigo-100 text-indigo-900"
+        : "text-[11px] font-bold px-2.5 py-0.5 rounded-lg bg-stone-200/80 text-stone-700";
+
+      badgeEl.textContent = isCond ? "Condition (Trigger / Factor)" : "Main Result (Outcome)";
+      textEl.textContent = `“${capitalizeFirst(clauseObj.text)}.”`;
+    }
+
+    function navigateTo(newIdx) {
+      const items = getFilteredItems();
+      state.currentIndex = Math.max(0, Math.min(newIdx, items.length - 1));
+      const nextItem = getCurrentItem();
+      state.selectedLogic = null;
+      state.selectedConjunction = null;
+      state.clauseOrder = nextItem.clauseA.role === "condition" ? "condition-first" : "main-first";
+      state.isSubmitted = false;
+      state.showMeaningShift = false;
+      render();
+    }
+
+    function renderTeacherModalList() {
+      const container = document.getElementById("teacher-key-list");
+      container.innerHTML = SENTENCE_PAIRS.map((item) => {
+        const naturalOrder = item.clauseA.role === "condition" ? "condition-first" : "main-first";
+        const sample = buildCombinedSentence(item, item.primaryConjunction, naturalOrder);
+        return `
+          <div class="p-3.5 bg-white hover:bg-stone-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-extrabold text-stone-400">#${item.id}</span>
+                <span class="font-mono-code font-bold uppercase px-2 py-0.5 rounded bg-stone-100 text-stone-900 border border-stone-200">${item.primaryConjunction}</span>
+                <span class="text-stone-500 font-medium">${item.explanation.headline}</span>
+              </div>
+              <p class="text-sm font-semibold text-stone-900">${sample.plain}</p>
+            </div>
+            <button
+              type="button"
+              data-jump-id="${item.id}"
+              class="jump-key-btn self-start sm:self-center shrink-0 px-3 py-1.5 rounded-xl border border-stone-200 text-indigo-700 font-bold hover:bg-indigo-50 cursor-pointer"
+            >
+              Jump to #${item.id}
+            </button>
+          </div>
+        `;
+      }).join("");
+
+      document.querySelectorAll(".jump-key-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetId = parseInt(btn.dataset.jumpId, 10);
+          state.filterMode = "all";
+          document.getElementById("teacher-modal").classList.add("hidden");
+          document.getElementById("teacher-modal").classList.remove("flex");
+          navigateTo(targetId - 1);
+        });
+      });
+    }
+
+    // Event Bindings on Load
+    document.addEventListener("DOMContentLoaded", () => {
+      // Filter buttons
+      document.querySelectorAll(".filter-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.filterMode = btn.dataset.filter;
+          navigateTo(0);
+        });
+      });
+
+      // Prev / Next / Reset
+      document.getElementById("prev-btn").addEventListener("click", () => {
+        if (state.currentIndex > 0) navigateTo(state.currentIndex - 1);
+      });
+
+      document.getElementById("next-btn").addEventListener("click", () => {
+        const items = getFilteredItems();
+        navigateTo(state.currentIndex < items.length - 1 ? state.currentIndex + 1 : 0);
+      });
+
+      document.getElementById("feedback-next-btn").addEventListener("click", () => {
+        const items = getFilteredItems();
+        navigateTo(state.currentIndex < items.length - 1 ? state.currentIndex + 1 : 0);
+      });
+
+      document.getElementById("reset-btn").addEventListener("click", () => {
+        state.completedMap = {};
+        state.streak = 0;
+        navigateTo(0);
+      });
+
+      // Clause Order Toggles
+      document.getElementById("order-cond-first").addEventListener("click", () => {
+        state.clauseOrder = "condition-first";
+        render();
+      });
+
+      document.getElementById("order-main-first").addEventListener("click", () => {
+        state.clauseOrder = "main-first";
+        render();
+      });
+
+      // Conjunction Pills
+      document.querySelectorAll(".conj-pill").forEach((pill) => {
+        pill.addEventListener("click", () => {
+          if (state.isSubmitted) return;
+          const conj = pill.dataset.conj;
+          state.selectedConjunction = conj;
+          const matchedLogic = LOGIC_OPTIONS.find((o) => o.conjunction === conj);
+          if (matchedLogic) state.selectedLogic = matchedLogic.id;
+          render();
+        });
+      });
+
+      // Verify Button
+      document.getElementById("verify-btn").addEventListener("click", () => {
+        const item = getCurrentItem();
+        if (!state.selectedLogic || !state.selectedConjunction) return;
+        const isCorrect =
+          state.selectedConjunction === item.primaryConjunction &&
+          state.selectedLogic === item.logicCategory;
+
+        state.isSubmitted = true;
+        state.completedMap[item.id] = { isCorrect };
+        state.streak = isCorrect ? state.streak + 1 : 0;
+        render();
+      });
+
+      // Toggle Meaning-Shift Comparison
+      document.getElementById("toggle-meaning-btn").addEventListener("click", () => {
+        state.showMeaningShift = !state.showMeaningShift;
+        render();
+      });
+
+      // Teacher Modal Controls
+      const teacherModal = document.getElementById("teacher-modal");
+      document.getElementById("open-teacher-btn").addEventListener("click", () => {
+        renderTeacherModalList();
+        teacherModal.classList.remove("hidden");
+        teacherModal.classList.add("flex");
+      });
+
+      document.getElementById("close-teacher-btn").addEventListener("click", () => {
+        teacherModal.classList.add("hidden");
+        teacherModal.classList.remove("flex");
+      });
+
+      teacherModal.addEventListener("click", (e) => {
+        if (e.target === teacherModal) {
+          teacherModal.classList.add("hidden");
+          teacherModal.classList.remove("flex");
+        }
+      });
+
+      // Initialize first item
+      navigateTo(0);
+    });
+  </script>
+</body>
+</html>
